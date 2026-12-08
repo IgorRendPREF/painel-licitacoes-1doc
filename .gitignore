@@ -1,0 +1,29 @@
+# Chaves de produção do 1Doc e do e-Publica. Nunca versionar.
+env.txt
+
+# Dados coletados e artefatos gerados
+cadeias.db
+cadeias.db-wal
+cadeias.db-shm
+acompanhamento.db
+coleta.log
+painel.html
+*.png
+# Exceto o brasão do município (e o recorte usado como favicon), que são
+# asset da aplicação, não artefato gerado.
+!web/public/brasao.png
+!web/public/favicon.png
+!web/dist/brasao.png
+!web/dist/favicon.png
+
+# Ferramental
+__pycache__/
+.pytest_cache/
+.playwright-mcp/
+.superpowers/
+
+# Pacote Linux gerado por deploy/empacotar.py
+dist-linux/
+
+# Logs antigos movidos da raiz (o coleta.log fica na raiz: a coleta escreve nele)
+logs/

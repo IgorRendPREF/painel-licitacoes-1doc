@@ -1,0 +1,307 @@
+/* Tema escuro. Grafite quente (mesma família de matiz do painel de parede
+   irmão, hue 43 — a intenção é que os dois leiam como o mesmo sistema), com
+   um verde do brasão de Mafra como único acento de interação. O vermelho do
+   brasão foi descartado de propósito: a escala de idade abaixo já termina em
+   vermelho (--age-3, "crítico"), e usar vermelho também em botão primário
+   confundiria "isto é uma ação" com "isto está atrasado". Todos os pares
+   abaixo verificados a 4.5:1 (corpo) / 3:1 (borda e componente), piso do
+   projeto — ver scratchpad/verifica_dark.py desta sessão. */
+:root {
+  --bg: oklch(0.175 0.008 43);
+  --superficie: oklch(0.232 0.010 43);
+  --linha: oklch(0.52 0.016 43);
+  /* --selo-bg dobra como fundo de badge e de campo de formulário: precisa
+     estar entre --superficie e --linha em claridade para os dois papéis. */
+  --selo-bg: oklch(0.30 0.012 43);
+  --tinta: oklch(0.97 0.004 43);
+  --tinta-fraca: oklch(0.76 0.012 43);
+  --age-0: oklch(0.72 0.02 43);
+  --age-1: oklch(0.80 0.13 68);
+  --age-2: oklch(0.72 0.195 43);
+  --age-3: oklch(0.655 0.205 22);
+  /* Verde do brasão (medido em brasao.png), ajustado em L/C para servir de
+     acento de UI. Único acento fora da escala de idade: marca ação primária,
+     seleção atual, foco — nunca decoração (ver PRODUCT.md do painel irmão). */
+  --marca: oklch(0.66 0.14 150);
+  --marca-texto: oklch(0.16 0.03 150);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--tinta);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+::selection { background: var(--marca); color: var(--marca-texto); }
+
+/* Cabeçalho do aplicativo: brasão + identificação, um só lugar, em toda tela
+   (login incluso) — não se repete por página. */
+.cabecalho-app { display: flex; align-items: center; justify-content: space-between;
+  gap: 1.5rem; padding: 0.75rem 2rem; background: var(--superficie);
+  border-bottom: 1px solid var(--linha); }
+.marca-sistema { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+.brasao { width: 38px; height: auto; flex-shrink: 0; }
+.marca-orgao { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--tinta-fraca); }
+.marca-produto { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+
+.pagina { max-width: 1600px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+.topo { display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 2rem; border-bottom: 1px solid var(--linha); padding-bottom: 1rem; }
+.eyebrow { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--tinta-fraca); margin-bottom: 0.2rem; }
+.titulo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.015em; }
+.topo-meta { text-align: right; font-size: 0.85rem; color: var(--tinta-fraca); }
+.total-contratacoes { display: block; font-weight: 600; color: var(--tinta);
+  margin-top: 0.15rem; }
+.faixa-coleta { display: block; font-size: 0.85rem; color: var(--tinta-fraca); }
+.faixa-coleta[data-velho] { color: var(--age-3); font-weight: 600; }
+.coleta-manual { display: flex; align-items: center; gap: 0.6rem; justify-content: flex-end;
+  flex-wrap: wrap; font-size: 0.85rem; color: var(--tinta-fraca); }
+.lote-arquivo { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+  margin-top: 1rem; }
+.lote-arquivo input.campo { flex: 1; min-width: 12rem; }
+.coleta-manual progress { width: 10rem; accent-color: var(--marca); }
+
+/* Botão: base + duas variações. Ghost para ação secundária (Voltar, Sair),
+   primário para a única ação que a tela quer que aconteça (Entrar, Gravar). */
+.btn { display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.55rem 1.1rem; border: 1px solid var(--linha); border-radius: 6px;
+  background: var(--superficie); color: var(--tinta); font: inherit;
+  font-weight: 600; font-size: 0.92rem; cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out,
+    filter 150ms ease-out, opacity 150ms ease-out; }
+.btn:hover { background: var(--selo-bg); border-color: var(--tinta-fraca); }
+.btn:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.btn:disabled, .btn[aria-busy="true"] { opacity: 0.6; cursor: default; }
+.btn:disabled:hover, .btn[aria-busy="true"]:hover { background: var(--superficie); border-color: var(--linha); }
+.btn-primario { background: var(--marca); border-color: var(--marca); color: var(--marca-texto); }
+.btn-primario:hover { filter: brightness(1.1); background: var(--marca); border-color: var(--marca); }
+.btn-fantasma { background: none; border-color: transparent; color: var(--tinta-fraca); }
+.btn-fantasma:hover { background: var(--superficie); color: var(--tinta); border-color: transparent; }
+
+/* Campo de formulário compartilhado: busca, select, textarea, data. */
+.campo { padding: 0.55rem 0.75rem; border: 1px solid var(--linha); border-radius: 6px;
+  background: var(--selo-bg); color: var(--tinta); font: inherit; font-size: 0.92rem;
+  transition: border-color 150ms ease-out; }
+.campo::placeholder { color: var(--tinta-fraca); }
+.campo:hover { border-color: var(--tinta-fraca); }
+.campo:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px;
+  border-color: var(--marca); }
+.campo:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Barra fixa + conteúdo: mesma lição do <select> que não pode encolher
+   sozinho (comentário de .grupos abaixo), agora pro par barra/conteúdo
+   inteiro. Sem media query ainda — telas estreitas continuam dívida
+   registrada em DIVIDA.md, e essa barra fixa piora esse ponto cego. */
+.corpo { display: flex; gap: 1.5rem; align-items: flex-start; margin-top: 1.2rem; }
+.barra-secretarias { flex: 0 0 220px; display: flex; flex-direction: column;
+  gap: 0.15rem; }
+.barra-item { display: flex; justify-content: space-between; gap: 0.5rem;
+  padding: 0.45rem 0.7rem; border: 0; background: none; border-radius: 6px;
+  font: inherit; font-size: 0.9rem; text-align: left; color: var(--tinta);
+  cursor: pointer; transition: background-color 150ms ease-out; }
+.barra-item:hover { background: var(--superficie); }
+.barra-item b { font-variant-numeric: tabular-nums; font-weight: 600;
+  color: var(--tinta-fraca); }
+/* Verde de "isto é o que está selecionado agora" — mesmo acento do botão
+   primário, papel de estado, não decoração. */
+.barra-item[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto); }
+.barra-item[aria-pressed="true"]:hover { background: var(--marca); }
+.barra-item[aria-pressed="true"] b { color: var(--marca-texto); }
+.barra-item:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.conteudo { flex: 1; min-width: 0; }
+/* Período: o recorte principal da tela, sempre com valor — por isso um grupo
+   de opções segmentado, não uma ficha que liga e desliga. */
+.periodo { display: inline-flex; align-items: center; gap: 0.25rem;
+  margin-bottom: 0.45rem; flex-wrap: wrap; justify-content: flex-end; }
+.periodo-rotulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--tinta-fraca); margin-right: 0.35rem; }
+.periodo-opcao { padding: 0.35rem 0.7rem; border: 1px solid var(--linha);
+  border-radius: 999px; background: var(--superficie); color: var(--tinta);
+  font: inherit; font-size: 0.85rem; cursor: pointer; }
+.periodo-opcao:hover { background: var(--selo-bg); }
+.periodo-opcao[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto);
+  border-color: var(--marca); font-weight: 600; }
+.periodo-opcao:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+
+/* Régua das fases: barra proporcional em tinta neutra. A cor desta tela
+   codifica dias além do normal; uma fase não está atrasada, a compra está.
+   Os dois fins (contratadas, encerradas) ficam separados por um respiro. */
+.regua { margin-bottom: 1.2rem; }
+.regua-barra { display: flex; gap: 3px; }
+.regua-fase { flex-basis: 0; min-width: 7rem; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 0.05rem; padding: 0.5rem 0.7rem;
+  background: var(--superficie); border: 1px solid var(--linha); color: var(--tinta);
+  font: inherit; text-align: left; cursor: pointer; border-radius: 3px; }
+.regua-fase b { font-size: 1.3rem; line-height: 1.1; }
+.regua-fase span { font-size: 0.78rem; color: var(--tinta-fraca);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.regua-fim { background: var(--bg); border-style: dashed; }
+.regua-barra .regua-fim:nth-child(4) { margin-left: 0.6rem; }
+.regua-fase:hover { background: var(--selo-bg); }
+.regua-fase[aria-pressed="true"] { background: var(--marca); border-color: var(--marca);
+  border-style: solid; color: var(--marca-texto); }
+.regua-fase[aria-pressed="true"] span { color: var(--marca-texto); }
+.regua-fase:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.regua-nota { margin-top: 0.45rem; font-size: 0.82rem; color: var(--tinta-fraca); }
+.regua-nota b { color: var(--tinta); }
+
+/* Onde está parado: uma linha por setor, a barra proporcional à soma de dias
+   além do normal e na cor da pior compra do setor. */
+.secao-titulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--tinta-fraca); font-weight: 600; margin-bottom: 0.4rem; }
+.onde-parado { margin-bottom: 0.4rem; }
+.onde-parado ul { list-style: none; }
+.parado-item { width: 100%; display: grid;
+  grid-template-columns: minmax(12rem, 2.2fr) minmax(5rem, 1.6fr) 6.5rem 6.5rem 9.5rem 6rem;
+  align-items: center; gap: 0.9rem; padding: 0.32rem 0.5rem; border: 0;
+  border-radius: 4px; background: none; color: var(--tinta); font: inherit;
+  font-size: 0.9rem; text-align: left; cursor: pointer; }
+.parado-item:hover { background: var(--superficie); }
+.parado-item[aria-pressed="true"] { background: var(--superficie);
+  box-shadow: inset 3px 0 0 var(--marca); }
+.parado-item:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+.parado-setor { font-weight: 600; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.parado-barra { height: 8px; background: var(--superficie); border-radius: 4px; overflow: hidden; }
+.parado-barra span { display: block; height: 100%; border-radius: 4px; }
+.parado-num { font-size: 0.82rem; color: var(--tinta-fraca); white-space: nowrap; text-align: right; }
+.parado-num b { color: var(--tinta); }
+
+/* Segunda linha de célula: PA e demandante sob o objeto, setor e pessoa sob
+   a etapa — o que abre espaço para "Aberta em" sem rolagem em 1366px. */
+.sub { font-size: 0.8rem; color: var(--tinta-fraca); margin-top: 0.15rem; font-weight: 400; }
+.rotulo-nosso { color: var(--tinta-fraca); font-weight: 400; }
+.vazio { margin-top: 2rem; color: var(--tinta-fraca); display: flex; flex-direction: column;
+  align-items: flex-start; gap: 0.6rem; }
+.rodape-cobertura { margin-top: 2rem; padding-top: 0.8rem;
+  border-top: 1px solid var(--superficie); font-size: 0.85rem;
+  color: var(--tinta-fraca); }
+/* flex-wrap e min-width:0 sao obrigatorios aqui. Um <select> se dimensiona pela
+   opcao mais longa, e os nomes de secretaria passam de 60 caracteres: sem isso,
+   em 1366x768 o seletor de secretaria ocupava 764px, o de setor terminava em
+   1479px (fora da tela) e o interruptor "so acima do normal" ficava inteiramente
+   invisivel. Em 1920 cabia, que e por que so aparece em maquina de usuario. */
+.grupos { display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.5rem; margin: 1.2rem 0; }
+.campo-busca { position: relative; flex: 2 1 16rem; min-width: 0; }
+.campo-busca .campo { width: 100%; padding-right: 2rem; }
+/* Esconde o "x" nativo do type=search (Chrome/Edge têm um, Firefox não) —
+   um só botão de limpar, sempre no mesmo lugar em qualquer navegador. */
+.campo-busca input[type="search"]::-webkit-search-cancel-button { display: none; }
+.limpar-busca { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; color: var(--tinta-fraca); font-size: 1.1rem;
+  line-height: 1; padding: 0.3rem; border-radius: 4px; cursor: pointer; }
+.limpar-busca:hover { color: var(--tinta); background: var(--linha); }
+.limpar-busca:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+.grupos select { flex: 1 1 11rem; min-width: 0; max-width: 22rem; }
+.grupos button[aria-pressed] { padding: 0.5rem 1rem; border: 1px solid var(--linha);
+  background: var(--superficie); border-radius: 6px; font: inherit; font-size: 0.92rem;
+  cursor: pointer; transition: background-color 150ms ease-out; }
+.grupos button[aria-pressed]:hover { background: var(--selo-bg); }
+.grupos button[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto);
+  border-color: var(--marca); }
+.grupos button[aria-pressed]:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+/* Fichas de setor: a mesma pergunta que a caixa de seleção responde, mas com
+   a contagem na cara e a um clique — é o caminho de preparar cobrança. */
+.fichas { display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0.4rem; margin: 0.6rem 0; }
+.fichas-rotulo { font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--tinta-fraca); font-weight: 600;
+  margin-right: 0.3rem; }
+.ficha { padding: 0.25rem 0.6rem; border: 1px solid var(--linha);
+  background: var(--superficie); border-radius: 999px; font: inherit;
+  font-size: 0.85rem; color: var(--tinta); cursor: pointer;
+  transition: background-color 150ms ease-out; }
+.ficha:hover { background: var(--selo-bg); }
+.ficha b { font-variant-numeric: tabular-nums; }
+.ficha[aria-pressed="true"] { background: var(--marca); color: var(--marca-texto);
+  border-color: var(--marca); }
+.ficha[aria-pressed="true"]:hover { background: var(--marca); }
+.ficha:focus-visible, .limpar:focus-visible { outline: 2px solid var(--marca);
+  outline-offset: 2px; }
+.limpar { border: 0; background: none; font: inherit; font-size: 0.85rem;
+  color: var(--tinta-fraca); text-decoration: underline; cursor: pointer; }
+.limpar:hover { color: var(--tinta); }
+table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+thead th { text-align: left; font-size: 0.8rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--tinta-fraca); font-weight: 600;
+  padding: 0 0.7rem 0.5rem; border-bottom: 1px solid var(--linha); }
+/* O cabeçalho vira botão de verdade: papel, foco e Enter/Espaço nativos, sem
+   tirar as colunas da leitura por tabela. */
+.ordenar { background: none; border: 0; padding: 0; margin: 0; font: inherit;
+  color: inherit; text-transform: inherit; letter-spacing: inherit;
+  cursor: pointer; }
+.ordenar:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+th.num .ordenar { display: block; width: 100%; text-align: right; }
+th[aria-sort]:not([aria-sort="none"]) .ordenar { color: var(--marca); }
+tbody td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--superficie); }
+tbody tr { cursor: pointer; background: var(--bg); }
+/* Zebra e hover não podem usar a mesma cor: numa linha par já cinza,
+   hover com o mesmo tom não muda nada visualmente. */
+tbody tr:nth-child(even) { background: var(--superficie); }
+tbody tr:hover { filter: brightness(1.25); }
+td.num { text-align: right; white-space: nowrap; }
+td.dias { font-weight: 700; color: var(--cor); }
+.etapa { font-weight: 600; color: var(--cor); }
+/* Botão nativo, estilizado para parecer texto: o mouse continua clicando a
+   linha inteira, mas o teclado alcança um elemento com papel, foco e
+   Enter/Espaço nativos, sem tirar as outras colunas da leitura por tabela. */
+.link-objeto { background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.link-objeto:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.selo { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.4rem;
+  border-radius: 3px; background: var(--selo-bg); color: var(--tinta);
+  font-size: 0.72rem; font-weight: 600; }
+.selo-piorou { background: var(--age-2); color: var(--bg); }
+/* O recuo é a hierarquia: a borda é fio de ligação genealógico (quem gerou
+   quem), não acento decorativo — por isso um tom neutro quase indistinguível
+   do fundo, não uma cor saturada. Só existe em quem tem pai na cadeia: nas
+   43% de cadeia com um PA só, nada aparece. */
+.pa { margin-top: 2rem; }
+.pa-filho { border-left: 2px solid var(--superficie); padding-left: 1rem; }
+.pa-titulo { font-size: 1.05rem; }
+.pa-meta { color: var(--tinta-fraca); font-weight: 400; font-size: 0.9rem; }
+.link-externo { color: var(--marca); text-decoration: none; }
+.link-externo:hover { text-decoration: underline; }
+.link-externo:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px;
+  border-radius: 2px; }
+
+/* Anotações (cobrança/observação): cartão com borda inteira, não filete —
+   um filete lateral colorido é decoração sem função aqui. */
+.anotacao { border: 1px solid var(--linha); border-radius: 8px;
+  padding: 0.7rem 0.9rem; margin-bottom: 0.8rem; background: var(--superficie); }
+.anotacao-meta { font-size: 0.85rem; color: var(--tinta-fraca); margin-bottom: 0.3rem; }
+
+.radio { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;
+  font-size: 0.92rem; }
+.radio input { accent-color: var(--marca); width: 15px; height: 15px; cursor: pointer; }
+
+/* Esqueleto de carregamento: pulso sutil no formato do que vai aparecer,
+   não um spinner solto no meio do conteúdo. */
+.esqueleto { display: block; background: linear-gradient(90deg,
+  var(--selo-bg) 25%, var(--superficie) 50%, var(--selo-bg) 75%);
+  background-size: 200% 100%; border-radius: 4px;
+  animation: esqueleto-pulso 1.4s ease-in-out infinite; }
+@keyframes esqueleto-pulso {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Corpo da tabela recebe um fade curto quando os dados trocam de verdade
+   (nova resposta do servidor) — ligado por key em Gargalos.tsx, então
+   reordenar uma coluna (mesmos dados, ordem diferente) não redispara isto. */
+.tabela-corpo { animation: tabela-surge 200ms ease-out; }
+@keyframes tabela-surge { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; background: var(--selo-bg); }
+  .tabela-corpo { animation: none; }
+}
+
+/* Detalhe: com quem a compra está e o último despacho. */
+.com-quem { margin-top: 1.2rem; padding: 0.9rem 1.1rem; background: var(--superficie);
+  border: 1px solid var(--linha); border-radius: 6px; }
+.com-quem .secao-titulo { margin-right: 0.4rem; }
+.despacho { margin-top: 0.35rem; padding-left: 0.8rem; border-left: 2px solid var(--linha);
+  color: var(--tinta); line-height: 1.45; max-width: 75ch; }
